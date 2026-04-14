@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<section class="section-head">
+  <div>
+    <h1>Admin dashboard</h1>
+    <p class="muted">Update order status.</p>
+  </div>
+</section>
+<div class="card admin-table-wrap">
+  <table class="admin-table">
+    <thead>
+      <tr><th>ID</th><th>User</th><th>Restaurant</th><th>Total</th><th>Status</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+      {% for order in orders %}
+      <tr>
+        <td>#{{ order.id }}</td>
+        <td>{{ order.user.email if order.user else 'N/A' }}</td>
+        <td>{{ order.restaurant_name }}</td>
+        <td>${{ '%.2f'|format(order.total) }}</td>
+        <td>{{ order.status }}</td>
+        <td>
+          <form method="POST" action="{{ url_for('main.update_order_status', order_id=order.id) }}" class="admin-form-inline">
+            <select name="status">
+              {% for status in ['Pending', 'Preparing', 'Out for Delivery', 'Delivered', 'Cancelled'] %}
+              <option value="{{ status }}" {% if order.status == status %}selected{% endif %}>{{ status }}</option>
+              {% endfor %}
+            </select>
+            <button class="primary-btn" type="submit">Save</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

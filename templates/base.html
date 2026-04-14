@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ClearEats{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <header class="site-header glass">
+    <div class="container nav-shell">
+      <a href="{{ url_for('main.home') }}" class="brand">ClearEats</a>
+      <nav class="nav-links">
+        <a href="{{ url_for('main.home') }}">Home</a>
+        <a href="{{ url_for('main.menu') }}">Menu</a>
+        <a href="{{ url_for('main.faq') }}">FAQ</a>
+        <a href="{{ url_for('main.support') }}">Support</a>
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('main.dashboard') }}">Orders</a>
+          {% if current_user.is_admin %}
+            <a href="{{ url_for('main.admin') }}">Admin</a>
+          {% endif %}
+          <a href="{{ url_for('auth.logout') }}">Logout</a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}">Login</a>
+          <a href="{{ url_for('auth.signup') }}">Sign up</a>
+        {% endif %}
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle theme">🌙</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-shell">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <button id="chatLauncher" class="chat-launcher" type="button">💬</button>
+  <section id="chatWidget" class="chat-widget hidden">
+    <div class="chat-head">
+      <div>
+        <strong>ClearEats Assistant</strong>
+        <div class="muted tiny">AI support + local tools demo</div>
+      </div>
+      <button id="closeChatWidget" class="icon-btn small" type="button">✕</button>
+    </div>
+
+    <div class="chat-toolbar">
+      <label class="tool-btn">
+        📎 Attach
+        <input id="chatFileInput" type="file" multiple hidden>
+      </label>
+      <button id="screenShareBtn" class="tool-btn" type="button">🖥️ Share screen</button>
+      <button id="takeShotBtn" class="tool-btn" type="button">📸 Screenshot</button>
+      <button id="clearAttachmentsBtn" class="tool-btn" type="button">🧹 Clear files</button>
+    </div>
+
+    <div id="sharePreviewWrap" class="share-preview-wrap hidden">
+      <video id="sharePreview" autoplay muted playsinline></video>
+      <canvas id="shareCanvas" class="hidden"></canvas>
+    </div>
+
+    <div id="attachmentPreview" class="attachment-preview"></div>
+    <div id="chatMessages" class="chat-messages">
+      <div class="message bot">Hello. Ask about the app, type a math expression, or attach local files for preview.</div>
+    </div>
+
+    <form id="chatForm" class="chat-form">
+      <input id="chatInput" type="text" placeholder="Message the assistant or type 45*9..." autocomplete="off">
+      <button class="primary-btn" type="submit">Send</button>
+    </form>
+  </section>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Menu{% endblock %}
+{% block content %}
+<section class="section-head">
+  <div>
+    <h1>Menu</h1>
+    <p class="muted">Premium-looking menu cards with direct ordering.</p>
+  </div>
+</section>
+
+{% for r in restaurants %}
+<section id="restaurant-{{ r.id }}" class="menu-restaurant">
+  <div class="menu-header card">
+    <img class="menu-hero-img" src="{{ url_for('static', filename='img/' ~ r.image) }}" alt="{{ r.name }}">
+    <div>
+      <div class="eyebrow">{{ r.category }}</div>
+      <h2>{{ r.name }}</h2>
+      <p class="muted">{{ r.description }}</p>
+      <p class="muted">⭐ {{ r.rating }} • {{ r.eta }} • Delivery ${{ '%.2f'|format(r.delivery_fee) }}</p>
+    </div>
+  </div>
+
+  <div class="menu-grid">
+    {% for item in r["items"] %}
+    <article class="menu-item-card card card-hover">
+      <img src="{{ url_for('static', filename='img/' ~ item["image"]) }}" alt="{{ item["name"] }}">
+      <div class="menu-item-copy">
+        <h3>{{ item["name"] }}</h3>
+        <p class="muted">Prepared fresh and packed for delivery.</p>
+        <div class="row-between">
+          <strong>${{ '%.2f'|format(item["price"]) }}</strong>
+          {% if current_user.is_authenticated %}
+          <form method="POST" action="{{ url_for('main.checkout') }}">
+            <input type="hidden" name="restaurant_id" value="{{ r.id }}">
+            <input type="hidden" name="item_name" value="{{ item['name'] }}">
+            <input type="hidden" name="subtotal" value="{{ item['price'] }}">
+            <input type="hidden" name="address" value="123 Main St">
+            <input type="hidden" name="delivery_mode" value="Standard">
+            <input type="hidden" name="tip" value="2.00">
+            <button class="primary-btn" type="submit">Order now</button>
+          </form>
+          {% else %}
+          <a class="primary-btn" href="{{ url_for('auth.login') }}">Login</a>
+          {% endif %}
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

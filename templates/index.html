@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}ClearEats Ultra{% endblock %}
+{% block content %}
+<section class="hero grid-2">
+  <div class="hero-copy">
+    <div class="eyebrow">Transparent • Fair • Fast</div>
+    <h1>Delivery that feels closer to Uber Eats / DoorDash — but clearer.</h1>
+    <p>Modern cards, premium food visuals, promo banner, live cart drawer, filter bar, smarter support, and AI assistant controls built into one demo-ready app.</p>
+    <div class="hero-actions">
+      <a class="primary-btn" href="{{ url_for('main.menu') }}">Browse menu</a>
+      <a class="ghost-btn" href="{{ url_for('main.support') }}">Get support</a>
+    </div>
+    <div class="promo-banner glass">
+      <div>
+        <strong>WEEKLY DEALS</strong>
+        <p>$0 delivery on featured restaurants for Plus members.</p>
+      </div>
+      <span class="promo-code">USE: CLEAR10</span>
+    </div>
+  </div>
+  <div class="hero-visual premium-panel">
+    <img src="{{ url_for('static', filename='img/hero-premium.svg') }}" alt="Premium food collage">
+  </div>
+</section>
+
+<section class="filter-bar glass">
+  <form method="GET" action="{{ url_for('main.home') }}" class="filter-form">
+    <input name="q" placeholder="Search restaurants or cuisine" value="{{ request.args.get('q','') }}">
+    <select name="category">
+      {% for c in categories %}
+      <option value="{{ c }}" {% if request.args.get('category', 'All') == c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="primary-btn">Filter</button>
+  </form>
+  <div class="quick-filters">
+    <span class="chip active">Fast delivery</span>
+    <span class="chip">Top rated</span>
+    <span class="chip">Healthy</span>
+    <span class="chip">Premium</span>
+  </div>
+</section>
+
+<section class="section-head">
+  <div>
+    <h2>Featured restaurants</h2>
+    <p>Cards animate, totals are clearer, and ordering flows into the live cart drawer.</p>
+  </div>
+  <button id="openCartBtn" class="ghost-btn" type="button">Open cart</button>
+</section>
+
+<section class="restaurant-grid">
+  {% for r in restaurants %}
+  <article class="restaurant-card card-hover" data-name="{{ r.name }}" data-price="{{ r.base_price }}" data-restaurant-id="{{ r.id }}" data-delivery="{{ r.delivery_fee }}" data-service="{{ r.service_fee }}">
+    <div class="card-media"><img src="{{ url_for('static', filename='img/' ~ r.image) }}" alt="{{ r.name }}"></div>
+    <div class="card-body">
+      <div class="row-between">
+        <h3>{{ r.name }}</h3>
+        <span class="tag">{{ r.tag }}</span>
+      </div>
+      <p class="muted">{{ r.category }} • ⭐ {{ r.rating }} • {{ r.eta }}</p>
+      <p class="description">{{ r.description }}</p>
+      <div class="price-line"><strong>${{ '%.2f'|format(r.base_price + r.delivery_fee + r.service_fee) }}</strong><span>upfront estimate</span></div>
+      <div class="item-preview">
+        {% for item in r["items"][:2] %}
+        <span>{{ item["name"] }}</span>
+        {% endfor %}
+      </div>
+      <div class="card-actions">
+        <a href="{{ url_for('main.menu') }}#restaurant-{{ r.id }}" class="ghost-btn">View menu</a>
+        <button class="primary-btn add-to-cart-btn" type="button">Add sample order</button>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+
+<aside id="cartDrawer" class="cart-drawer">
+  <div class="drawer-head">
+    <h3>Your cart</h3>
+    <button id="closeCartBtn" class="icon-btn small" type="button">✕</button>
+  </div>
+  <div id="cartItems" class="cart-items">
+    <p class="muted">Your cart is empty.</p>
+  </div>
+  <div class="cart-summary">
+    <div><span>Subtotal</span><strong id="cartSubtotal">$0.00</strong></div>
+    <div><span>Estimated fees</span><strong id="cartFees">$0.00</strong></div>
+    <div class="total"><span>Total</span><strong id="cartTotal">$0.00</strong></div>
+    {% if current_user.is_authenticated %}
+    <form id="quickCheckoutForm" method="POST" action="{{ url_for('main.checkout') }}" class="checkout-mini-form">
+      <input type="hidden" name="restaurant_id" id="checkoutRestaurantId">
+      <input type="hidden" name="item_name" id="checkoutItemName">
+      <input type="hidden" name="subtotal" id="checkoutSubtotalValue">
+      <label>Address</label>
+      <input name="address" placeholder="123 Main St, Apt 4B" required>
+      <label>Delivery mode</label>
+      <select name="delivery_mode">
+        <option value="Standard">Standard</option>
+        <option value="Exclusive">Exclusive (+$2.50)</option>
+      </select>
+      <label>Tip</label>
+      <input name="tip" type="number" step="0.01" value="2.00">
+      <button class="primary-btn" type="submit">Checkout</button>
+    </form>
+    {% else %}
+    <a class="primary-btn full" href="{{ url_for('auth.login') }}">Login to checkout</a>
+    {% endif %}
+  </div>
+</aside>
+{% endblock %}

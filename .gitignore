@@ -1,0 +1,27 @@
+# Python cache and bytecode
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+ndo1/
+venv/
+.venv/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local databases and runtime files
+*.db
+*.sqlite
+*.sqlite3
+instance/
+
+# Tool/editor folders
+.vscode/
+.idea/
+
+# OS artifacts
+.DS_Store
+Thumbs.db

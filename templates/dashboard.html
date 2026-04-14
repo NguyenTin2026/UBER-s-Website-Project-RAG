@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<section class="section-head">
+  <div>
+    <h1>Order history</h1>
+    <p class="muted">Past and active orders.</p>
+  </div>
+</section>
+{% if orders %}
+<div class="order-list">
+  {% for order in orders %}
+  <article class="card order-card">
+    <div class="row-between">
+      <div>
+        <h3>{{ order.restaurant_name }}</h3>
+        <div class="muted">Order #{{ order.id }} • {{ order.items }}</div>
+      </div>
+      <span class="tag">{{ order.status }}</span>
+    </div>
+    <div class="order-meta-grid">
+      <div><small class="muted">Address</small><div>{{ order.address }}</div></div>
+      <div><small class="muted">Delivery mode</small><div>{{ order.delivery_mode }}</div></div>
+      <div><small class="muted">Subtotal</small><div>${{ '%.2f'|format(order.subtotal) }}</div></div>
+      <div><small class="muted">Total</small><div><strong>${{ '%.2f'|format(order.total) }}</strong></div></div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <h3>No orders yet</h3>
+  <p class="muted">Place an order from Home or Menu.</p>
+</div>
+{% endif %}
+{% endblock %}

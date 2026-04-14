@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Support{% endblock %}
+{% block content %}
+<section class="section-head">
+  <div>
+    <h1>Support Center</h1>
+    <p class="muted">Fast issue routing, visible policies, and real-person fallback.</p>
+  </div>
+</section>
+<div class="support-grid">
+  <article class="card">
+    <h3>Report an issue</h3>
+    <form class="form-grid">
+      <label>Issue type</label>
+      <select>
+        <option>Missing items</option>
+        <option>Late delivery</option>
+        <option>Refund request</option>
+        <option>Wrong address</option>
+      </select>
+      <label>Details</label>
+      <textarea rows="6" placeholder="Describe the issue..."></textarea>
+      <button class="primary-btn" type="button">Submit demo request</button>
+    </form>
+  </article>
+  <article class="card">
+    <h3>Why this flow is better</h3>
+    <ul class="support-list">
+      <li>Clear issue categorization</li>
+      <li>Fast path to refund-related concerns</li>
+      <li>Assistant can answer navigation questions</li>
+      <li>Chat UI demonstrates local attachment and screen tools</li>
+      <li>Prominent path to a real person in a production extension</li>
+    </ul>
+  </article>
+</div>
+{% endblock %}
